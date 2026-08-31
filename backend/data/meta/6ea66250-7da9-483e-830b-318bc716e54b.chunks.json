@@ -1,0 +1,12 @@
+{
+  "doc_id": "6ea66250-7da9-483e-830b-318bc716e54b",
+  "chunks": [
+    {
+      "index": 0,
+      "text": "维护说明\n\n更新日期：2026-06-16\n\n1. 版本规范\n\n行为/字段变更：小版本 +1（如 v1.0.0 → v1.1.0）\n\n仅文案调整：更新「更新日期」，版本号不变\n\n每个\n{页面}页面说明.md\n 文首需同步版本与日期\n\n2. 联动修改清单\n\n修改流程节点、预警规则或统计口径时，需同步检查：\n\nassets/stats-charts.js\n —\nFLOW_NODE_DEFS\n、预警归一化、列表链接\n\nassets/stats-data.js\n — 统计 Mock\n\n三方施工列表.html\n /\n三方施工列表-企业.html\n — 筛选与列表列\n\n两个统计分析 HTML — 表头列\n\n涉燃气项目.html\n — 时间线、页签、预警展示\n\n本目录对应页面说明 MD\n\n3. 新增页面\n\n在\n燃气监管平台/\n 增加 HTML\n\n在\nMD/\n 增加\n{页面}页面说明.md\n\n更新\nREADME.md\n 索引与跳转图\n\n如需菜单入口，改\nindex-zf.html\n /\nindex-qy.html",
+      "metadata": {
+        "page": 1
+      }
+    }
+  ]
+}

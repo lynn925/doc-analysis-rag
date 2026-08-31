@@ -1,0 +1,12 @@
+{
+  "doc_id": "207c771a-eb3f-447b-b4a7-c8670b67e32c",
+  "chunks": [
+    {
+      "index": 0,
+      "text": "M2 Smoke Test\n\nThis is a tiny document used to verify the M2 upload + chunk + chroma flow.",
+      "metadata": {
+        "page": 1
+      }
+    }
+  ]
+}

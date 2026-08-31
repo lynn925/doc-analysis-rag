@@ -1,0 +1,12 @@
+{
+  "doc_id": "cb604131-4709-4521-bfb1-4a2a39fa1665",
+  "chunks": [
+    {
+      "index": 0,
+      "text": "Test\n\nSome text here.",
+      "metadata": {
+        "page": 1
+      }
+    }
+  ]
+}

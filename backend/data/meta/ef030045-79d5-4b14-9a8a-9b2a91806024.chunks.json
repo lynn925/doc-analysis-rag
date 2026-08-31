@@ -1,0 +1,26 @@
+{
+  "doc_id": "ef030045-79d5-4b14-9a8a-9b2a91806024",
+  "chunks": [
+    {
+      "index": 0,
+      "text": "隐患分级分类标准照片必填性与活跃性接口文档\n\n1. 变更说明\n\n隐患分级分类标准新增以下两个属性：\n\n字段\n\n类型\n\n取值\n\n说明\n\nhazardPicRequired\n\nInteger\n\n0\n-否，\n1\n-是\n\n隐患照片必填性。值为\n1\n 时，后续录入该类隐患需要上传隐患照片\n\nhazardActiveLevel\n\nInteger\n\n0\n-低，\n1\n-高\n\n隐患活跃性\n\n新增和编辑接口复用同一个请求对象，前端在新增、编辑表单中均需展示这两个选项，并提交数值\n0\n 或\n1\n，不要提交中文文本。\n\n2. 新增隐患分级分类标准\n\n2.1 接口信息\n\n接口名称：新增隐患分类分级\n\n请求方式：\nPOST\n\n请求地址：\n/hazardTypeLevel/insert\n\nContent-Type：\napplication/json\n\n2.2 新增请求字段\n\n在原有请求体中增加以下字段：\n\n{\n  \"hazardPicRequired\": 1,\n  \"hazardActiveLevel\": 0\n}\n\n上述示例表示：\n\n隐患照片必填；\n\n隐患活跃性为低。\n\n2.3 响应说明\n\n接口返回统一响应对象\nR<String>\n，操作成功时返回“成功”。\n\n3. 编辑隐患分级分类标准\n\n3.1 接口信息\n\n接口名称：修改隐患分类分级\n\n请求方式：\nPOST\n\n请求地址：\n/hazardTypeLevel/update\n\nContent-Type：\napplication/json\n\n3.2 请求字段\n\n编辑时\nid\n 必传，并在原有请求体中增加以下字段：\n\n{\n  \"id\": 123,\n  \"hazardPicRequired\": 0,\n  \"hazardActiveLevel\": 1\n}\n\n上述示例表示：\n\n隐患照片非必填；\n\n隐患活跃性为高。",
+      "metadata": {
+        "page": 1
+      }
+    },
+    {
+      "index": 1,
+      "text": "{\n  \"id\": 123,\n  \"hazardPicRequired\": 0,\n  \"hazardActiveLevel\": 1\n}\n\n上述示例表示：\n\n隐患照片非必填；\n\n隐患活跃性为高。\n\n编辑时前端应始终回传\nhazardPicRequired\n 和\nhazardActiveLevel\n。当前后端使用动态更新，字段值为\nnull\n 或未传时，不会修改数据库中的原值。\n\n3.3 响应说明\n\n接口返回统一响应对象\nR<String>\n，操作成功时返回“成功”。\n\n4. 编辑详情回显\n\n4.1 接口信息\n\n接口名称：查询隐患分类分级详情\n\n请求方式：\nPOST\n\n请求地址：\n/hazardTypeLevel/detail/{id}\n\n其中\n{id}\n 为隐患分级分类标准 ID。\n\n4.2 响应新增字段\n\n详情响应的\ndata\n 中包含：\n\n{\n  \"hazardPicRequired\": 1,\n  \"hazardActiveLevel\": 0\n}\n\n前端编辑页面可使用以上字段进行表单回显。\n\n分页查询\n/hazardTypeLevel/select\n 等使用\nHazardTypeLevelRespDTO\n 作为响应对象的接口，也会返回这两个字段。\n\n5. 前端处理要求\n\n新增和编辑表单均增加“隐患照片必填性”选项，可选“否”和“是”。\n\n新增和编辑表单均增加“隐患活跃性”选项，可选“低”和“高”。\n\n请求参数必须提交数字：\n   - “否”和“低”提交\n0\n；\n   - “是”和“高”提交\n1\n。\n\n编辑页面通过详情接口返回值进行回显。\n\n编辑提交时始终携带这两个字段，避免未传导致数据库原值保持不变。\n\n6. 后端校验现状",
+      "metadata": {
+        "page": 1
+      }
+    },
+    {
+      "index": 2,
+      "text": "请求参数必须提交数字：\n   - “否”和“低”提交\n0\n；\n   - “是”和“高”提交\n1\n。\n\n编辑页面通过详情接口返回值进行回显。\n\n编辑提交时始终携带这两个字段，避免未传导致数据库原值保持不变。\n\n6. 后端校验现状\n\n当前请求 DTO 尚未对这两个字段添加\n@NotNull\n 和\n0/1\n 取值范围校验，但根据业务定义及 Excel 导入模板，两项均应由前端必选，并仅提交\n0\n 或\n1\n。",
+      "metadata": {
+        "page": 1
+      }
+    }
+  ]
+}

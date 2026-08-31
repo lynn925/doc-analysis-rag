@@ -1,0 +1,123 @@
+[
+  {
+    "doc_id": "35fad2c5-80f4-4526-9109-d7b9a33b77e8",
+    "name": "test-via-fetch.md",
+    "ext": ".md",
+    "size": 70,
+    "page_count": 1,
+    "chunk_count": 1,
+    "uploaded_at": "2026-08-17T09:02:35Z",
+    "storage_path": "/Users/xinao/Desktop/ai-project/doc-analysis-rag/backend/data/uploads/35fad2c5-80f4-4526-9109-d7b9a33b77e8.md",
+    "chunks_path": "/Users/xinao/Desktop/ai-project/doc-analysis-rag/backend/data/meta/35fad2c5-80f4-4526-9109-d7b9a33b77e8.chunks.json"
+  },
+  {
+    "doc_id": "ef030045-79d5-4b14-9a8a-9b2a91806024",
+    "name": "隐患分级分类标准照片必填性与活跃性接口文档.md",
+    "ext": ".md",
+    "size": 3131,
+    "page_count": 1,
+    "chunk_count": 3,
+    "uploaded_at": "2026-08-18T01:22:17Z",
+    "storage_path": "/Users/xinao/Desktop/ai-project/doc-analysis-rag/backend/data/uploads/ef030045-79d5-4b14-9a8a-9b2a91806024.md",
+    "chunks_path": "/Users/xinao/Desktop/ai-project/doc-analysis-rag/backend/data/meta/ef030045-79d5-4b14-9a8a-9b2a91806024.chunks.json"
+  },
+  {
+    "doc_id": "9e541803-3fe7-4fa9-bc35-6788e4f93d9d",
+    "name": "prd-rules.md",
+    "ext": ".md",
+    "size": 16035,
+    "page_count": 1,
+    "chunk_count": 12,
+    "uploaded_at": "2026-08-20T01:39:05Z",
+    "storage_path": "/Users/xinao/Desktop/ai-project/doc-analysis-rag/backend/data/uploads/9e541803-3fe7-4fa9-bc35-6788e4f93d9d.md",
+    "chunks_path": "/Users/xinao/Desktop/ai-project/doc-analysis-rag/backend/data/meta/9e541803-3fe7-4fa9-bc35-6788e4f93d9d.chunks.json"
+  },
+  {
+    "doc_id": "10772891-4bed-4919-bbe8-a0b68c9a8e69",
+    "name": "prd-rules.md",
+    "ext": ".md",
+    "size": 16035,
+    "page_count": 1,
+    "chunk_count": 12,
+    "uploaded_at": "2026-08-20T02:09:19Z",
+    "storage_path": "/Users/xinao/Desktop/ai-project/doc-analysis-rag/backend/data/uploads/10772891-4bed-4919-bbe8-a0b68c9a8e69.md",
+    "chunks_path": "/Users/xinao/Desktop/ai-project/doc-analysis-rag/backend/data/meta/10772891-4bed-4919-bbe8-a0b68c9a8e69.chunks.json"
+  },
+  {
+    "doc_id": "207c771a-eb3f-447b-b4a7-c8670b67e32c",
+    "name": "smoke.md",
+    "ext": ".md",
+    "size": 93,
+    "page_count": 1,
+    "chunk_count": 1,
+    "uploaded_at": "2026-08-20T02:21:36Z",
+    "storage_path": "/Users/xinao/Desktop/ai-project/doc-analysis-rag/backend/data/uploads/207c771a-eb3f-447b-b4a7-c8670b67e32c.md",
+    "chunks_path": "/Users/xinao/Desktop/ai-project/doc-analysis-rag/backend/data/meta/207c771a-eb3f-447b-b4a7-c8670b67e32c.chunks.json"
+  },
+  {
+    "doc_id": "7453e86e-c06d-4cb8-bc25-52f44283a775",
+    "name": "三方施工需求.pdf",
+    "ext": ".pdf",
+    "size": 275368,
+    "page_count": 1,
+    "chunk_count": 1,
+    "uploaded_at": "2026-08-20T02:23:49Z",
+    "storage_path": "/Users/xinao/Desktop/ai-project/doc-analysis-rag/backend/data/uploads/7453e86e-c06d-4cb8-bc25-52f44283a775.pdf",
+    "chunks_path": "/Users/xinao/Desktop/ai-project/doc-analysis-rag/backend/data/meta/7453e86e-c06d-4cb8-bc25-52f44283a775.chunks.json"
+  },
+  {
+    "doc_id": "9aed070f-6748-4bd6-9099-64a45f35284f",
+    "name": "ml-guide.md",
+    "ext": ".md",
+    "size": 851,
+    "page_count": 1,
+    "chunk_count": 1,
+    "uploaded_at": "2026-08-20T03:10:25Z",
+    "storage_path": "/Users/xinao/Desktop/ai-project/doc-analysis-rag/backend/data/uploads/9aed070f-6748-4bd6-9099-64a45f35284f.md",
+    "chunks_path": "/Users/xinao/Desktop/ai-project/doc-analysis-rag/backend/data/meta/9aed070f-6748-4bd6-9099-64a45f35284f.chunks.json"
+  },
+  {
+    "doc_id": "03b5588a-eec9-4a43-9a3d-99b59514cb96",
+    "name": "规则.md",
+    "ext": ".md",
+    "size": 8505,
+    "page_count": 1,
+    "chunk_count": 4,
+    "uploaded_at": "2026-08-25T09:19:27Z",
+    "storage_path": "/Users/xinao/Desktop/ai-project/doc-analysis-rag/backend/data/uploads/03b5588a-eec9-4a43-9a3d-99b59514cb96.md",
+    "chunks_path": "/Users/xinao/Desktop/ai-project/doc-analysis-rag/backend/data/meta/03b5588a-eec9-4a43-9a3d-99b59514cb96.chunks.json"
+  },
+  {
+    "doc_id": "63dc3902-5c52-4075-ba25-3c36f75d92e6",
+    "name": "三方施工统计分析-行业监管部门页面说明.md",
+    "ext": ".md",
+    "size": 2356,
+    "page_count": 1,
+    "chunk_count": 1,
+    "uploaded_at": "2026-08-25T09:19:39Z",
+    "storage_path": "/Users/xinao/Desktop/ai-project/doc-analysis-rag/backend/data/uploads/63dc3902-5c52-4075-ba25-3c36f75d92e6.md",
+    "chunks_path": "/Users/xinao/Desktop/ai-project/doc-analysis-rag/backend/data/meta/63dc3902-5c52-4075-ba25-3c36f75d92e6.chunks.json"
+  },
+  {
+    "doc_id": "6ea66250-7da9-483e-830b-318bc716e54b",
+    "name": "维护说明.md",
+    "ext": ".md",
+    "size": 947,
+    "page_count": 1,
+    "chunk_count": 1,
+    "uploaded_at": "2026-08-25T09:19:46Z",
+    "storage_path": "/Users/xinao/Desktop/ai-project/doc-analysis-rag/backend/data/uploads/6ea66250-7da9-483e-830b-318bc716e54b.md",
+    "chunks_path": "/Users/xinao/Desktop/ai-project/doc-analysis-rag/backend/data/meta/6ea66250-7da9-483e-830b-318bc716e54b.chunks.json"
+  },
+  {
+    "doc_id": "cb604131-4709-4521-bfb1-4a2a39fa1665",
+    "name": "err.md",
+    "ext": ".md",
+    "size": 23,
+    "page_count": 1,
+    "chunk_count": 1,
+    "uploaded_at": "2026-08-27T09:37:56Z",
+    "storage_path": "/Users/xinao/Desktop/ai-project/doc-analysis-rag/backend/data/uploads/cb604131-4709-4521-bfb1-4a2a39fa1665.md",
+    "chunks_path": "/Users/xinao/Desktop/ai-project/doc-analysis-rag/backend/data/meta/cb604131-4709-4521-bfb1-4a2a39fa1665.chunks.json"
+  }
+]
