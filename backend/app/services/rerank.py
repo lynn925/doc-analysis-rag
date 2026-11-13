@@ -64,20 +64,44 @@ def _get_reranker() -> "CrossEncoder | None":
         return None
 
 
+def is_model_ready() -> bool:
+    """只判断 cross-encoder 模型能不能加载（**不看** RERANK_ENABLED 开关）。
+
+    与 is_rerank_available() 的区别：
+    - is_rerank_available()：开关 + 模型都通过才算可用
+    - is_model_ready()：只看模型能不能加载
+
+    为什么需要它：请求级开关 use_reranker=true 要能在服务端 .env 里
+    RERANK_ENABLED=false 时按请求临时打开 rerank，此时不能被全局开关挡住。
+
+    注意：本函数会触发模型加载（首次约 1GB 下载），所以只在确定要 rerank 时才调用。
+    """
+    return _get_reranker() is not None
+
+
 def is_rerank_available() -> bool:
     """检查 rerank 是否可用（开关 + 模型加载都通过）。"""
     if not settings.rerank_enabled:
         return False
-    return _get_reranker() is not None
+    return is_model_ready()
 
 
-def rerank(query: str, chunks: list[dict], top_n: int) -> list[dict]:
+def rerank(
+    query: str,
+    chunks: list[dict],
+    top_n: int,
+    enabled: bool | None = None,
+) -> list[dict]:
     """对候选 chunks 重排，返回 top_n 个最相关的（M5 核心函数）。
 
     Args:
         query: 用户问题
         chunks: 向量检索返回的候选列表（每个含 doc_id/text/source/...）
         top_n: 重排后保留的数量
+        enabled: 本次调用是否启用 rerank。
+            None  = 跟随服务端配置 settings.rerank_enabled（默认行为）
+            True  = 强制启用（评测脚本做 rerank 开关对比时用）
+            False = 强制关闭
 
     Returns:
         重排后的 chunks 列表（按 rerank score 从高到低排序）；
@@ -88,8 +112,18 @@ def rerank(query: str, chunks: list[dict], top_n: int) -> list[dict]:
     - 模型加载失败 → 降级返回前 top_n 个原 chunks，不加 rerank_score
     - 失败标记：rerank_score 为 None 表示"未 rerank"
     """
-    # 短路 1：未开启或模型不可用 → 返回前 N 个 + 标记 None
-    if not is_rerank_available():
+    # 本次是否启用：请求级开关优先于服务端全局开关
+    use = settings.rerank_enabled if enabled is None else bool(enabled)
+
+    # 短路 1：本次明确不启用 → 直接返回前 N，且**不碰模型**（避免无谓的 1GB 下载）
+    if not use:
+        head = chunks[:top_n]
+        for c in head:
+            c["rerank_score"] = None
+        return head
+
+    # 短路 1b：启用但模型加载失败 → 降级返回前 top_n 个原 chunks
+    if not is_model_ready():
         head = chunks[:top_n]
         for c in head:
             c["rerank_score"] = None
@@ -102,7 +136,7 @@ def rerank(query: str, chunks: list[dict], top_n: int) -> list[dict]:
         return list(chunks)
 
     reranker = _get_reranker()
-    assert reranker is not None  # is_rerank_available 已经保证
+    assert reranker is not None  # is_model_ready 已经保证
 
     # 构造 (query, chunk_text) 对，cross-encoder 一次性打分所有候选
     pairs = [(query, c.get("text", "")) for c in chunks]

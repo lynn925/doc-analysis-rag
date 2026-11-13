@@ -15,7 +15,7 @@
 | **M2** | HuggingFace Embedding（BAAI/bge-small-zh-v1.5）+ Chroma 向量库 |
 | **M3** | RAG 主链路 + ChatOpenAI 兼容 LLM + 引用角标 `[1][2][3]` |
 | **M4** | 多文档联合问答 + 跨文档引用分组展示 |
-| **M5** | BGE-Reranker 重排（开关式，默认关闭）|
+| **M5** | BGE-Reranker 重排（全局 `RERANK_ENABLED` + 按请求 `use_reranker` 切换）|
 | **M7** | 统一错误处理（`{code, message, detail}`）+ Toast + 后端断连横幅 |
 | **M8** | 明/暗主题切换 + 侧边栏（文档库常驻）+ Skeleton 骨架屏 |
 
@@ -98,7 +98,14 @@ doc-analysis-rag/
 │   │   ├── api/              # 路由：health / upload / chat
 │   │   ├── core/             # config / cors / errors（M7）
 │   │   └── services/         # 业务：parser / splitter / vectorstore / qa / rerank
+│   ├── scripts/
+│   │   └── inspect_vectorstore.py  # 向量库体检 / --rebuild 重建
 │   └── tests/                # smoke tests（M2 / M4 / M5 / M7）
+├── metrics_toolkit/          # 效果评测工具（简历数字出处）
+│   ├── rag_eval.py           # RAG 引用命中率评测（打真实 /api/chat）
+│   ├── verify_testset.py     # 测试集自检：gold_snippet 能否在切片里找到
+│   ├── diagnose_retrieval.py # 检索诊断：看后端实际召回了什么
+│   └── testset.jsonl         # 75 条中文问答测试集
 └── frontend/
     ├── package.json
     ├── vite.config.ts
@@ -122,7 +129,7 @@ doc-analysis-rag/
 | GET | `/api/documents` | 文档列表 |
 | GET | `/api/documents/{id}` | 文档详情 + chunks |
 | DELETE | `/api/documents/{id}` | 删除文档 + 向量 |
-| POST | `/api/chat` | RAG 问答（支持多文档过滤）|
+| POST | `/api/chat` | RAG 问答（支持多文档过滤 + 按请求切 rerank）|
 
 ### `POST /api/chat` 请求示例
 
@@ -130,7 +137,8 @@ doc-analysis-rag/
 {
   "query": "什么是监督学习？",
   "top_k": 5,
-  "doc_ids": ["uuid-1", "uuid-2"]   // 可选，不传=全部文档
+  "doc_ids": ["uuid-1", "uuid-2"],   // 可选，不传=全部文档
+  "use_reranker": true              // 可选，不传=跟随服务端 RERANK_ENABLED
 }
 ```
 
@@ -230,6 +238,40 @@ npm run build       # tsc -b && vite build
 
 ### 5. Rerank 启用后变慢
 `BAAI/bge-reranker-base` 是 cross-encoder，比 embedding 慢约 10-20 倍。首次加载也会下载 ~1GB。
+
+### 6. 文档在向量库里搜不到（但 `/api/documents` 里能看到）
+
+上传时 embedding 失败会**降级**：文件、元数据、chunks.json 都照常落盘，
+但向量没写进 Chroma —— 于是文档列表里有它，检索却永远召不回。
+（`.env` 里 `EMBEDDING_PROVIDER` 从 `openai` 切到 `huggingface` 之前上传的文档就会这样。）
+
+体检 + 修复：
+
+```bash
+cd backend
+.venv/bin/python scripts/inspect_vectorstore.py            # 只读体检
+.venv/bin/python scripts/inspect_vectorstore.py --rebuild  # 按 chunks.json 重建
+```
+
+---
+
+## 📊 实测指标
+
+测试集：75 条中文问答（`metrics_toolkit/testset.jsonl`，每条的答案依据句取自已入库切片原文），
+语料 7 篇文档 / 20 个切片，每条请求召回 5 条。
+
+| 指标 | Reranker 关闭 | Reranker 开启 |
+|---|---|---|
+| Top-3 引用命中率 | 84.0%（63/75） | **97.3%（73/75）** |
+| 引用命中率 recall@5 | 89.3%（67/75） | **100.0%（75/75）** |
+| 回答含引用角标占比 | 97.3% | 100.0% |
+| 平均单条延迟 | 3.13s | 4.44s |
+| P95 延迟 | 6.94s | 10.10s |
+
+BGE-Reranker 把「召回到了但排在第 4/5 位」的切片提到前 3，Top-3 命中率 +13.3pp，
+代价是 P95 延迟 +45.5%（多一次 cross-encoder 打分）。
+
+复现方式见 [`metrics_toolkit/README.md`](metrics_toolkit/README.md)。
 
 ---
 

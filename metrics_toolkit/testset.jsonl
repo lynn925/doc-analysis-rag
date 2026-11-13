@@ -1,0 +1,79 @@
+# RAG 测试集（每行一条 JSON）
+# 字段：question = 用户问题；gold_snippet = 答案依据句（取自已入库文档的切片原文，25 字以内最准）；doc = 出处文件名
+# gold_snippet 必须是切片原文的**连续子串**，否则评测会判成未命中。
+# 题目分布：prd-rules.md 37 条 / 隐患分级分类标准…md 13 条 / ml-guide.md 7 条 / 三方施工需求.pdf 7 条 / 三方施工统计分析…md 6 条 / 维护说明.md 5 条
+{"question": "原型分析器支持哪些原型工具的链接？", "gold_snippet": "CoDesign / Figma / 蓝湖 / Axure 等原型链接", "doc": "prd-rules.md"}
+{"question": "原型分析的分析文档保存路径是什么？", "gold_snippet": ".claude/plans/YYYYMMDD-序号-功能名称.md", "doc": "prd-rules.md"}
+{"question": "实施计划文件的命名规则是什么？", "gold_snippet": ".claude/plans/YYYYMMDD-序号-功能名称-实施计划.md", "doc": "prd-rules.md"}
+{"question": "文件序号是怎么自动生成的？", "gold_snippet": ".claude/plans/20260415-01-*.md 存在 → 使用 02", "doc": "prd-rules.md"}
+{"question": "功能名称该怎么写？", "gold_snippet": "功能名称：使用中文简短描述", "doc": "prd-rules.md"}
+{"question": "读取 SPA 原型链接推荐用什么方式？", "gold_snippet": "URL 链接 — Chrome DevTools MCP 读取（推荐）", "doc": "prd-rules.md"}
+{"question": "take_snapshot 能拿到页面里的哪些内容？", "gold_snippet": "获取页面结构化快照（包含 DOM 文本、导航菜单、按钮等）", "doc": "prd-rules.md"}
+{"question": "分析原型时要重点关注哪几类页面？", "gold_snippet": "重点关注：列表页、新增表单页、详情查看页、统计汇总页", "doc": "prd-rules.md"}
+{"question": "截图文件默认会保存到目录里吗？", "gold_snippet": "严格默认不保存截图文件", "doc": "prd-rules.md"}
+{"question": "本地的截图或文档怎么读进来？", "gold_snippet": "使用 Read 工具直接读取图片或文档", "doc": "prd-rules.md"}
+{"question": "统计页的通用页面结构是什么？", "gold_snippet": "KPI 卡片 + 图表 + 筛选条件", "doc": "prd-rules.md"}
+{"question": "审批页的通用页面结构是什么？", "gold_snippet": "表单信息 + 审批意见 + 审批按钮", "doc": "prd-rules.md"}
+{"question": "金额类字段推荐用什么数据类型？", "gold_snippet": "DECIMAL(16,2)", "doc": "prd-rules.md"}
+{"question": "出现地址或位置字段时必须同时提取几个字段？", "gold_snippet": "必须同时提取三个字段，不可拆分或遗漏", "doc": "prd-rules.md"}
+{"question": "经度字段的精度和注释是什么？", "gold_snippet": "DEC(20,12) NOT NULL COMMENT '经度'", "doc": "prd-rules.md"}
+{"question": "什么情况下必定需要经度和地址？", "gold_snippet": "必定需要经纬度 + 地址", "doc": "prd-rules.md"}
+{"question": "位置三件套具体是哪三个字段？", "gold_snippet": "位置三件套 (ADDRESS, LONGITUDE, LATITUDE)", "doc": "prd-rules.md"}
+{"question": "DDL 生成时位置字段有什么要求？", "gold_snippet": "DDL 生成时三个字段必须同时出现，且均为 NOT NULL", "doc": "prd-rules.md"}
+{"question": "企业表和用户表是什么关系，外键放在哪？", "gold_snippet": "用户表.enterprise_id", "doc": "prd-rules.md"}
+{"question": "区域和企业的外键放在哪张表？", "gold_snippet": "企业表.dept_code", "doc": "prd-rules.md"}
+{"question": "用户和角色之间用什么中间表关联？", "gold_snippet": "user_role 中间表", "doc": "prd-rules.md"}
+{"question": "分页列表查询要不要关联子表？", "gold_snippet": "不关联子表，仅查询主表字段", "doc": "prd-rules.md"}
+{"question": "详情查询怎么拿到子表记录？", "gold_snippet": "Service 层分两次查询（先查主表，再按主表 ID 查询子表列表）", "doc": "prd-rules.md"}
+{"question": "新增数据时主子表怎么保存？", "gold_snippet": "主表与子表数据在同一事务中保存", "doc": "prd-rules.md"}
+{"question": "N:N 关系怎么识别，需要什么结构？", "gold_snippet": "可多选多个实体 → 需要中间表", "doc": "prd-rules.md"}
+{"question": "怎么从页面元素识别用户角色？", "gold_snippet": "页头显示的企业/区域名称 → 数据权限过滤条件", "doc": "prd-rules.md"}
+{"question": "省级办事员/领导的数据范围和操作权限是什么？", "gold_snippet": "省级办事员/领导 | 全省数据 | 查看、统计、督办 、导出", "doc": "prd-rules.md"}
+{"question": "分析文档按哪个模板输出？", "gold_snippet": "output-template.md", "doc": "prd-rules.md"}
+{"question": "标准化分析文档一共包含几个大章节？", "gold_snippet": "包含十二大章节", "doc": "prd-rules.md"}
+{"question": "实施计划按哪个模板生成？", "gold_snippet": "implementation-plan-template.md", "doc": "prd-rules.md"}
+{"question": "分析文档用哪个工具保存到 plans 目录？", "gold_snippet": "使用 Write 工具将完整分析内容保存到", "doc": "prd-rules.md"}
+{"question": "从列表页怎么提取实体字段？", "gold_snippet": "表格的每一列 → 实体的一个字段", "doc": "prd-rules.md"}
+{"question": "表单页的必填项对应什么数据库约束？", "gold_snippet": "是否必填（*标记）→ NOT NULL 约束", "doc": "prd-rules.md"}
+{"question": "计算字段在分析文档里怎么标记？", "gold_snippet": "标记为 computed（非数据库存储或由触发器计算）", "doc": "prd-rules.md"}
+{"question": "列表页分页查询的接口路径是什么？", "gold_snippet": "/api/{module}/page", "doc": "prd-rules.md"}
+{"question": "导出 Excel 的接口路径是什么？", "gold_snippet": "/api/{module}/export", "doc": "prd-rules.md"}
+{"question": "统计页的统计查询接口路径是什么？", "gold_snippet": "/api/{module}/statistics", "doc": "prd-rules.md"}
+{"question": "隐患照片必填性这个字段叫什么？", "gold_snippet": "hazardPicRequired", "doc": "隐患分级分类标准照片必填性与活跃性接口文档.md"}
+{"question": "隐患活跃性字段叫什么？", "gold_snippet": "hazardActiveLevel", "doc": "隐患分级分类标准照片必填性与活跃性接口文档.md"}
+{"question": "隐患照片必填性为 1 的时候有什么要求？", "gold_snippet": "后续录入该类隐患需要上传隐患照片", "doc": "隐患分级分类标准照片必填性与活跃性接口文档.md"}
+{"question": "新增和编辑接口的请求对象是什么关系？", "gold_snippet": "新增和编辑接口复用同一个请求对象", "doc": "隐患分级分类标准照片必填性与活跃性接口文档.md"}
+{"question": "前端提交这两个字段时应该传什么？", "gold_snippet": "不要提交中文文本", "doc": "隐患分级分类标准照片必填性与活跃性接口文档.md"}
+{"question": "新增隐患分类分级的接口地址是什么？", "gold_snippet": "/hazardTypeLevel/insert", "doc": "隐患分级分类标准照片必填性与活跃性接口文档.md"}
+{"question": "修改隐患分类分级的接口地址是什么？", "gold_snippet": "/hazardTypeLevel/update", "doc": "隐患分级分类标准照片必填性与活跃性接口文档.md"}
+{"question": "查询隐患分类分级详情的接口地址是什么？", "gold_snippet": "/hazardTypeLevel/detail/{id}", "doc": "隐患分级分类标准照片必填性与活跃性接口文档.md"}
+{"question": "隐患分类分级的分页查询接口地址是什么？", "gold_snippet": "/hazardTypeLevel/select", "doc": "隐患分级分类标准照片必填性与活跃性接口文档.md"}
+{"question": "分页查询用的响应对象是哪个？", "gold_snippet": "HazardTypeLevelRespDTO", "doc": "隐患分级分类标准照片必填性与活跃性接口文档.md"}
+{"question": "编辑时字段没传会怎样？", "gold_snippet": "或未传时，不会修改数据库中的原值", "doc": "隐患分级分类标准照片必填性与活跃性接口文档.md"}
+{"question": "编辑页面怎么回显这两个字段？", "gold_snippet": "编辑页面通过详情接口返回值进行回显", "doc": "隐患分级分类标准照片必填性与活跃性接口文档.md"}
+{"question": "后端当前对这两个新字段加了什么校验？", "gold_snippet": "尚未对这两个字段添加", "doc": "隐患分级分类标准照片必填性与活跃性接口文档.md"}
+{"question": "行业监管部门统计页的页面目标是做什么？", "gold_snippet": "按行业监管部门汇总涉燃气项目数量", "doc": "三方施工统计分析-行业监管部门页面说明.md"}
+{"question": "统计周期的开始日期默认值是什么？", "gold_snippet": "默认当年 1 月 1 日", "doc": "三方施工统计分析-行业监管部门页面说明.md"}
+{"question": "涉燃气项目总数这一列的格式是什么？", "gold_snippet": "格式：项目数/预警总数", "doc": "三方施工统计分析-行业监管部门页面说明.md"}
+{"question": "关联涉燃气信息列不为 0 时怎么显示？", "gold_snippet": "关联涉燃气信息列非 0 红色", "doc": "三方施工统计分析-行业监管部门页面说明.md"}
+{"question": "合计行的数字可以点击吗？", "gold_snippet": "合计行数字同样可点击（不限定单一监管部门）", "doc": "三方施工统计分析-行业监管部门页面说明.md"}
+{"question": "流程节点分布表有多少列标准节点？", "gold_snippet": "10 列标准节点", "doc": "三方施工统计分析-行业监管部门页面说明.md"}
+{"question": "行为或字段变更时版本号怎么变？", "gold_snippet": "行为/字段变更：小版本 +1", "doc": "维护说明.md"}
+{"question": "只调整文案时版本号怎么处理？", "gold_snippet": "仅文案调整：更新「更新日期」，版本号不变", "doc": "维护说明.md"}
+{"question": "改了流程节点或预警规则，要同步检查哪个文件？", "gold_snippet": "assets/stats-charts.js", "doc": "维护说明.md"}
+{"question": "统计 Mock 数据在哪个文件里？", "gold_snippet": "assets/stats-data.js", "doc": "维护说明.md"}
+{"question": "新增页面后要更新哪个索引文件？", "gold_snippet": "索引与跳转图", "doc": "维护说明.md"}
+{"question": "什么是监督学习？", "gold_snippet": "监督学习使用标注数据训练模型", "doc": "ml-guide.md"}
+{"question": "分类任务和回归任务分别预测什么？", "gold_snippet": "分类预测离散标签", "doc": "ml-guide.md"}
+{"question": "监督学习有哪些代表性算法？", "gold_snippet": "决策树、支持向量机、随机森林、逻辑回归", "doc": "ml-guide.md"}
+{"question": "无监督学习是做什么的？", "gold_snippet": "无监督学习从未标注数据中发现结构", "doc": "ml-guide.md"}
+{"question": "最经典的聚类算法是什么？", "gold_snippet": "K-Means 是最经典的聚类算法", "doc": "ml-guide.md"}
+{"question": "CNN、RNN、Transformer 各擅长什么？", "gold_snippet": "CNN 擅长图像，RNN 擅长序列", "doc": "ml-guide.md"}
+{"question": "深度学习的代价是什么？", "gold_snippet": "深度学习需要大量数据和算力", "doc": "ml-guide.md"}
+{"question": "涉燃信息上报由哪个单位发起？", "gold_snippet": "涉燃信息上报", "doc": "三方施工需求.pdf"}
+{"question": "涉燃信息接收是哪个角色负责？", "gold_snippet": "涉燃信息接收", "doc": "三方施工需求.pdf"}
+{"question": "有无管线这一步由谁判断？", "gold_snippet": "有无管线", "doc": "三方施工需求.pdf"}
+{"question": "保护协议由谁上传？", "gold_snippet": "上传保护协议", "doc": "三方施工需求.pdf"}
+{"question": "涉燃信息未上报时由哪个部门处理？", "gold_snippet": "涉燃信息未上报", "doc": "三方施工需求.pdf"}
+{"question": "施工企业点击开工后要做什么？", "gold_snippet": "选现场监护需求时间段", "doc": "三方施工需求.pdf"}
+{"question": "最后一次看护记录超过多久会提示施工企业？", "gold_snippet": "最后一次看护记录超过", "doc": "三方施工需求.pdf"}

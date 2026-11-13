@@ -29,7 +29,7 @@ from langchain_core.messages import HumanMessage, SystemMessage
 
 from app.core.config import settings
 from app.services.llm import get_llm
-from app.services.rerank import is_rerank_available, rerank
+from app.services.rerank import rerank
 from app.services.vectorstore import similarity_search
 
 # 系统提示词：限定 LLM 严格基于文档回答
@@ -93,6 +93,7 @@ def answer_question(
     top_k: int = 5,
     doc_id: str | None = None,
     doc_ids: list[str] | None = None,
+    use_reranker: bool | None = None,
 ) -> dict:
     """RAG 问答：检索 + (rerank) + 调 LLM + 引用。
 
@@ -102,6 +103,11 @@ def answer_question(
         doc_id: 可选，限定只检索某个文档（M6 对比功能用，单选）
         doc_ids: 可选，限定检索一组文档（M4 跨文档问答用，多选）
                  优先级高于 doc_id
+        use_reranker: 可选，本次请求是否启用 Re-ranking。
+                      None  = 跟随服务端 .env 的 RERANK_ENABLED（默认行为）
+                      True  = 强制启用
+                      False = 强制关闭
+                      （评测脚本 metrics_toolkit/rag_eval.py 用它做开关对比）
 
     Returns:
         {
@@ -122,8 +128,11 @@ def answer_question(
     - 若 rerank 可用：先取 max(top_k, rerank_top_k) 候选 → rerank → 保留 top_k
     - 否则：直接取 top_k 候选（每个 citation.rerank_score = None）
     """
+    # rerank 开关：请求级 use_reranker 优先，否则跟随服务端 .env 的 RERANK_ENABLED
+    rerank_on = settings.rerank_enabled if use_reranker is None else bool(use_reranker)
+
     # 1) 检索：先取更大候选池（为 rerank 留余量）
-    if is_rerank_available():
+    if rerank_on:
         initial_k = max(top_k, settings.rerank_top_k)
     else:
         initial_k = top_k
@@ -141,8 +150,8 @@ def answer_question(
             "doc_breakdown": [],
         }
 
-    # 2) M5: Re-ranking（不可用时返回前 top_k + rerank_score=None）
-    chunks = rerank(query, candidates, top_n=top_k)
+    # 2) M5: Re-ranking（本次不启用 / 模型不可用时返回前 top_k + rerank_score=None）
+    chunks = rerank(query, candidates, top_n=top_k, enabled=rerank_on)
 
     # 3) 拼 prompt
     context = _format_context(chunks)

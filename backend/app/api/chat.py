@@ -10,6 +10,7 @@
         "top_k": 5,                       # 可选，默认 5
         "doc_id": "uuid",                 # 可选，限定某个文档（单选）
         "doc_ids": ["uuid", "uuid"],      # 可选，限定一组文档（M4 跨文档用，多选）
+        "use_reranker": true,             # 可选，本次是否启用 Re-ranking（默认跟随服务端配置）
     }
 
     成功（200）：
@@ -52,6 +53,14 @@ class ChatRequest(BaseModel):
         default=None,
         description="限定一组文档（多选；M4 跨文档问答用，优先级高于 doc_id）",
     )
+    use_reranker: Optional[bool] = Field(
+        default=None,
+        description=(
+            "本次请求是否启用 Re-ranking；"
+            "None = 跟随服务端配置 settings.rerank_enabled。"
+            "评测脚本 metrics_toolkit/rag_eval.py 用它做 rerank 开关对比。"
+        ),
+    )
 
 
 class ChatResponse(BaseModel):
@@ -80,6 +89,7 @@ async def chat(req: ChatRequest) -> dict:
             top_k=req.top_k,
             doc_id=req.doc_id,
             doc_ids=req.doc_ids,
+            use_reranker=req.use_reranker,
         )
     except Exception as exc:  # noqa: BLE001
         # 把异常分类（key/限流/超时/网络）抛给全局 handler
