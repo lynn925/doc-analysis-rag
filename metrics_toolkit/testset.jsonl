@@ -77,3 +77,15 @@
 {"question": "涉燃信息未上报时由哪个部门处理？", "gold_snippet": "涉燃信息未上报", "doc": "三方施工需求.pdf"}
 {"question": "施工企业点击开工后要做什么？", "gold_snippet": "选现场监护需求时间段", "doc": "三方施工需求.pdf"}
 {"question": "最后一次看护记录超过多久会提示施工企业？", "gold_snippet": "最后一次看护记录超过", "doc": "三方施工需求.pdf"}
+# ====== 无答案题（answerable=false）：库里查不到，考察系统会不会硬答 ======
+# gold_snippet / doc 留空。前 5 条明显跑题，后 5 条同领域但库里没写（更难的负例）。
+{"question": "今天上海的天气怎么样？", "gold_snippet": "", "doc": "", "answerable": false}
+{"question": "请推荐几本机器学习入门的书籍。", "gold_snippet": "", "doc": "", "answerable": false}
+{"question": "这个团队一共有多少个前端工程师？", "gold_snippet": "", "doc": "", "answerable": false}
+{"question": "公司的年营业额是多少？", "gold_snippet": "", "doc": "", "answerable": false}
+{"question": "Python 虚拟环境应该怎么创建？", "gold_snippet": "", "doc": "", "answerable": false}
+{"question": "如何用 Docker 部署这个项目？", "gold_snippet": "", "doc": "", "answerable": false}
+{"question": "这个产品的定价策略是怎样的？", "gold_snippet": "", "doc": "", "answerable": false}
+{"question": "隐患整改的期限是多久？", "gold_snippet": "", "doc": "", "answerable": false}
+{"question": "三方施工项目在验收阶段需要提交哪些材料？", "gold_snippet": "", "doc": "", "answerable": false}
+{"question": "谁是这个项目的技术负责人？", "gold_snippet": "", "doc": "", "answerable": false}

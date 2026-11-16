@@ -9,10 +9,16 @@ RAG 效果评测：引用命中率 / Top-3 命中率 / 平均延迟 / Reranker �
     python rag_eval.py --reranker off
     python rag_eval.py --reranker on
 
-testset.jsonl 每行一条，字段：
-    question      用户问题
-    gold_snippet  关键依据句（答案在文档里的原文片段，30 字以内最准）
-    doc           依据所在文件名（可选，用于分文件统计）
+testset.jsonl 每行一条，两类：
+    可回答题（answerable 不写或写 true）：
+        question      用户问题
+        gold_snippet  关键依据句（答案在文档里的原文片段，30 字以内最准）
+        doc           依据所在文件名（可选，用于分文件统计）
+    无答案题（answerable=false）：
+        question      库里根本没有答案的问题
+        gold_snippet  留空（"")
+        doc           留空（""）
+        —— 考察系统会不会硬答（幻觉），指标是「无答案题拒答准确率」
 
 只算命中判据用「gold_snippet 是否出现在召回切片里」这一种粗判，
 不依赖任何 LLM judge，跑得快、口径可复现。
@@ -40,6 +46,7 @@ RETRIEVE_K = 5      # 每次请求后端召回多少条切片（= 前端「提�
 TOP_K = 3           # 「Top-3 命中率」只统计排在前 3 的切片
 MATCH_LEN = 25      # gold_snippet 截断长度：只取前 N 字做匹配（口径粗但可复现）
 CITE_RE = re.compile(r"\[\d+\]")      # 引用角标形如 [1] [2]，避免把普通括号误判成引用
+ABSTAIN_MARKER = "未在文档中找到相关内容"   # 后端 prompt 里约定的拒答话术
 
 
 def load_testset():
@@ -123,6 +130,8 @@ def run_query(question: str, use_reranker: bool, base_url: str, retrieve_k: int)
     citations = data.get("citations") or []
     return {
         "answer": data.get("answer", ""),
+        # has_answer 由后端根据「回答里是否出现拒答话术」判定
+        "has_answer": data.get("has_answer", True),
         "chunks": [
             {
                 # 后端字段是 source（原始文件名），评测口径里叫 doc
@@ -161,11 +170,24 @@ def gold_in_chunks(gold: str, chunks: list, top_n: int) -> bool:
 
 def evaluate(rows: list, use_reranker: bool, base_url: str,
              retrieve_k: int, top_k: int) -> dict:
-    hits, topk_hits, latencies = [], [], []
-    n_with_cite = 0
-    n_reranked = 0        # 实际带 rerank_score 的条数（判断 rerank 有没有真生效）
+    """跑评测。
+
+    测试集分两类：
+    - answerable=true（默认）：gold_snippet 在切片里，考察**召回来没有**
+    - answerable=false：库里根本没有答案，考察系统**有没有乱答**（拒答准确率）
+    """
+    hits, topk_hits = [], []          # 仅统计可回答题
+    latencies = []                    # 延迟统计全部题（用户体感）
+    n_with_cite = 0                   # 可回答题里，回答带 [n] 角标的条数
+    n_reranked = 0                    # 实际带 rerank_score 的条数（判断 rerank 有没有真生效）
+    n_answerable = 0                  # 可回答题的成功条数
+    abstain = []                      # 无答案题的拒答判定（1=正确拒答）
+    wrong_answers: list[tuple] = []   # 该拒答却答了的题，留给人看
 
     for i, row in enumerate(rows, 1):
+        # 没写 answerable 字段的默认可回答（老测试集兼容）
+        answerable = row.get("answerable", True)
+
         t0 = time.perf_counter()
         try:
             out = run_query(row["question"], use_reranker, base_url, retrieve_k)
@@ -176,18 +198,29 @@ def evaluate(rows: list, use_reranker: bool, base_url: str,
         latencies.append(dt)
 
         chunks = out["chunks"]
-        # 全量召回命中：gold 出现在召回的全部切片里
-        hits.append(1 if gold_in_chunks(row["gold_snippet"], chunks, len(chunks)) else 0)
-        # Top-N 命中：gold 出现在排在前 N 的切片里（rerank 前后差异主要体现在这里）
-        topk_hits.append(1 if gold_in_chunks(row["gold_snippet"], chunks, top_k) else 0)
+        answer = out.get("answer", "")
 
-        if CITE_RE.search(out.get("answer", "")):
-            n_with_cite += 1
+        if answerable:
+            n_answerable += 1
+            # 全量召回命中：gold 出现在召回的全部切片里
+            hits.append(1 if gold_in_chunks(row["gold_snippet"], chunks, len(chunks)) else 0)
+            # Top-N 命中：gold 出现在排在前 N 的切片里（rerank 前后差异主要体现在这里）
+            topk_hits.append(1 if gold_in_chunks(row["gold_snippet"], chunks, top_k) else 0)
+            if CITE_RE.search(answer):
+                n_with_cite += 1
+            print(f"[{i}/{len(rows)}] hit={hits[-1]} top{top_k}={topk_hits[-1]} "
+                  f"{dt:.2f}s  {row['question'][:24]}...")
+        else:
+            # 无答案题：期望系统拒答（has_answer=false 或出现拒答话术）
+            refused = (not out.get("has_answer", True)) or (ABSTAIN_MARKER in answer)
+            abstain.append(1 if refused else 0)
+            if not refused:
+                wrong_answers.append((row["question"], answer[:120]))
+            print(f"[{i}/{len(rows)}] UNANSWERABLE abstained={abstain[-1]} "
+                  f"{dt:.2f}s  {row['question'][:24]}...")
+
         if any(c.get("rerank_score") is not None for c in chunks):
             n_reranked += 1
-
-        print(f"[{i}/{len(rows)}] hit={hits[-1]} top{top_k}={topk_hits[-1]} "
-              f"{dt:.2f}s  {row['question'][:24]}...")
 
     n = len(latencies)
     if n == 0:
@@ -196,12 +229,30 @@ def evaluate(rows: list, use_reranker: bool, base_url: str,
             "先确认后端在跑、测试集非空、向量库里有已入库的文档。"
         )
 
+    na = len(hits)          # 可回答题的成功数
+    nu = len(abstain)       # 无答案题的成功数
+
     result = {
         "任务数": len(rows),
         "成功执行": n,
-        f"引用命中率(recall@{retrieve_k})": f"{sum(hits) / n * 100:.1f}%",
-        f"Top-{top_k}命中率": f"{sum(topk_hits) / n * 100:.1f}%",
-        "回答含引用角标占比": f"{n_with_cite / n * 100:.1f}%",
+        "可回答题(answerable=true)": na,
+        "无答案题(answerable=false)": nu,
+    }
+
+    if na:
+        result[f"引用命中率(recall@{retrieve_k})"] = f"{sum(hits) / na * 100:.1f}%"
+        result[f"Top-{top_k}命中率"] = f"{sum(topk_hits) / na * 100:.1f}%"
+        result["回答含引用角标占比"] = f"{n_with_cite / na * 100:.1f}%"
+
+    if nu:
+        result["无答案题拒答准确率"] = f"{sum(abstain) / nu * 100:.1f}%"
+        result["无答案题幻觉率(该拒答却答了)"] = f"{(nu - sum(abstain)) / nu * 100:.1f}%"
+        if wrong_answers:
+            result["⚠️乱答的题"] = "；".join(
+                f"{q[:28]}→{a[:60]!r}" for q, a in wrong_answers
+            )
+
+    result.update({
         "平均单条延迟": f"{statistics.mean(latencies):.2f}s",
         "P95延迟": (
             f"{sorted(latencies)[int(n * 0.95) - 1]:.2f}s"
@@ -209,7 +260,7 @@ def evaluate(rows: list, use_reranker: bool, base_url: str,
         ),
         "reranker": "on" if use_reranker else "off",
         "本次真正走过 rerank 的条数": f"{n_reranked}/{n}",
-    }
+    })
 
     # 防呆：rerank 没真正生效时，这组数字不能拿去当「开关对比」的依据
     if use_reranker and n_reranked == 0:
@@ -240,7 +291,10 @@ def main():
     rows = load_testset()
     check_backend(args.base_url)
 
-    print(f"测试集 {len(rows)} 条，reranker={args.reranker}，"
+    n_ans = sum(1 for r in rows if r.get("answerable", True))
+    n_unans = len(rows) - n_ans
+    print(f"测试集 {len(rows)} 条（可回答 {n_ans} / 无答案 {n_unans}），"
+          f"reranker={args.reranker}，"
           f"retrieve_k={args.retrieve_k}，top_k={args.top_k}，"
           f"后端={args.base_url}\n" + "-" * 50)
     result = evaluate(rows, args.reranker == "on",

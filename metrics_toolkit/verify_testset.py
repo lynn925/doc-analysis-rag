@@ -74,7 +74,7 @@ def main() -> int:
         print(f"找不到测试集：{testset}")
         return 1
 
-    exact = norm_only = failed = 0
+    exact = norm_only = failed = unanswerable = 0
     problems: list[str] = []
 
     for lineno, line in enumerate(
@@ -92,6 +92,21 @@ def main() -> int:
 
         gold = row.get("gold_snippet", "")
         doc = row.get("doc", "")
+
+        # 无答案题（answerable=false）：gold / doc 本来就该是空的，不做匹配校验
+        if row.get("answerable", True) is False:
+            unanswerable += 1
+            if not row.get("question", "").strip():
+                problems.append(f"第 {lineno} 行无答案题缺 question")
+                failed += 1
+            elif gold or doc:
+                problems.append(
+                    f"第 {lineno} 行是无答案题，gold_snippet/doc 应该留空"
+                    f"（现在 gold={gold!r} doc={doc!r}）"
+                )
+                failed += 1
+            continue
+
         if not gold:
             problems.append(f"第 {lineno} 行缺 gold_snippet：{row.get('question')}")
             failed += 1
@@ -131,7 +146,8 @@ def main() -> int:
 
     total = exact + norm_only + failed
     print(f"测试集 {testset}")
-    print(f"共 {total} 条：精确命中 {exact}，需空白归一化 {norm_only}，失败 {failed}")
+    print(f"可回答题 {exact + norm_only} 条（精确命中 {exact}，需空白归一化 {norm_only}），"
+          f"无答案题 {unanswerable} 条，失败 {failed}")
     if problems:
         print("\n问题清单：")
         for p in problems:
@@ -145,6 +161,8 @@ def main() -> int:
             print("   （命中率为 0% 时先查这里，再怀疑检索）")
         return 1
     print("\n✅ 全部 gold_snippet 都能在已入库的切片原文里找到")
+    if unanswerable:
+        print(f"✅ {unanswerable} 条无答案题格式正确（answerable=false，gold/doc 留空）")
     return 0
 
 
