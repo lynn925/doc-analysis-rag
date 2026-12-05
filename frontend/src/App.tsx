@@ -101,7 +101,7 @@ function AppInner() {
         {backendOffline && (
           <div className="bg-red-50 dark:bg-red-950 border-b border-red-200 dark:border-red-800 text-red-800 dark:text-red-200 text-xs px-6 py-2 text-center">
             ⚠️ 后端无响应 — 请确认{" "}
-            <code className="font-mono">http://localhost:8000</code> 正在运行
+            <code className="font-mono">http://localhost:8010</code> 正在运行
           </div>
         )}
 

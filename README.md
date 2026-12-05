@@ -74,8 +74,8 @@ npm run dev
 ```
 
 - 前端：http://localhost:5173
-- 后端：http://localhost:8000
-- Swagger API 文档：http://localhost:8000/docs
+- 后端：http://localhost:8010
+- Swagger API 文档：http://localhost:8010/docs
 
 ---
 
@@ -233,7 +233,7 @@ npm run build       # tsc -b && vite build
 删除 `backend/data/chroma/` 目录重新初始化（**会丢数据！**）。
 
 ### 4. 前端连接不上后端
-- 后端是否真的在 8000 端口
+- 后端是否真的在 8010 端口
 - `frontend/vite.config.ts` 里的代理配置
 - 浏览器控制台 / Network 看具体错误
 

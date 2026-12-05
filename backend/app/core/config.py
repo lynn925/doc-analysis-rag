@@ -16,7 +16,8 @@ class Settings(BaseSettings):
 
     app_env: str = "dev"
     app_host: str = "0.0.0.0"
-    app_port: int = 8000
+    #: 8010 而不是 8000 —— 8000 被 agent-tool-assistant 的后端占了
+    app_port: int = 8010
     cors_origins: str = "http://localhost:5173"
 
     # ---- HuggingFace 镜像（国内环境必须）----

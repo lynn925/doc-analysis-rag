@@ -15,7 +15,7 @@ from app.api.chat import router as chat_router
 from app.api.search import router as search_router
 # 应用配置（从 .env 读取，含 APP_HOST / APP_PORT / CORS_ORIGINS 等）
 from app.core.config import settings
-# CORS 中间件配置函数（允许前端 5173 跨域访问后端 8000）
+# CORS 中间件配置函数（允许前端 5173 跨域访问后端 8010）
 from app.core.cors import setup_cors
 # M7 统一异常处理
 from app.core.errors import register_exception_handlers
@@ -79,6 +79,6 @@ if __name__ == "__main__":
     uvicorn.run(
         "app.main:app",                # 指向本文件的 app 变量
         host=settings.app_host,        # 从配置读取，默认 0.0.0.0（监听所有网卡）
-        port=settings.app_port,        # 从配置读取，默认 8000
+        port=settings.app_port,        # 从配置读取，默认 8010
         reload=True,                   # 开发模式：代码改动自动重启（生产环境应关闭）
     )

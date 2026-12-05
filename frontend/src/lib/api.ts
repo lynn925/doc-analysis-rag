@@ -2,7 +2,7 @@
 
 import axios, { AxiosError } from "axios";
 
-// 通过 Vite 代理转发：所有 /api/* 请求都会到后端 http://localhost:8000
+// 通过 Vite 代理转发：所有 /api/* 请求都会到后端 http://localhost:8010
 // 详见 vite.config.ts 的 server.proxy
 export const http = axios.create({
   baseURL: "/api",
@@ -72,7 +72,7 @@ function classifyAxiosError(err: AxiosError): ApiErrorEvent {
       message:
         err.code === "ECONNABORTED"
           ? "请求超时，请稍后重试"
-          : "无法连接到后端（请确认 http://localhost:8000 正在运行）",
+          : "无法连接到后端（请确认 http://localhost:8010 正在运行）",
       dedupeKey,
     };
   }
