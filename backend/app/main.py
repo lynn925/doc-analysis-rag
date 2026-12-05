@@ -8,10 +8,11 @@
 # FastAPI 框架核心类
 from fastapi import FastAPI
 
-# 业务路由（M0：健康检查；M1：上传 + 文档管理；M3：RAG 聊天）
+# 业务路由（M0：健康检查；M1：上传 + 文档管理；M3：RAG 聊天；M8：纯检索）
 from app.api.health import router as health_router
 from app.api.upload import router as upload_router
 from app.api.chat import router as chat_router
+from app.api.search import router as search_router
 # 应用配置（从 .env 读取，含 APP_HOST / APP_PORT / CORS_ORIGINS 等）
 from app.core.config import settings
 # CORS 中间件配置函数（允许前端 5173 跨域访问后端 8000）
@@ -46,9 +47,11 @@ def create_app() -> FastAPI:
     #    加上 prefix="/api" 后实际路径为 /api/xxx
     #    - health_router：/api/health
     #    - upload_router：/api/upload, /api/documents, /api/documents/{id}
+    #    - search_router：/api/search（纯检索，供外部 Agent 调用）
     app.include_router(health_router, prefix="/api")
     app.include_router(upload_router, prefix="/api")
     app.include_router(chat_router, prefix="/api")
+    app.include_router(search_router, prefix="/api")
 
     # 4) 注册根路径 / 的处理器（直接定义在工厂内，方便后续按环境调整）
     @app.get("/")

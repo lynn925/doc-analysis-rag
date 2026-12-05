@@ -95,12 +95,12 @@ doc-analysis-rag/
 │   │   └── meta/             # 文档元数据 + chunks
 │   ├── app/
 │   │   ├── main.py           # FastAPI 入口
-│   │   ├── api/              # 路由：health / upload / chat
+│   │   ├── api/              # 路由：health / upload / chat / search
 │   │   ├── core/             # config / cors / errors（M7）
 │   │   └── services/         # 业务：parser / splitter / vectorstore / qa / rerank
 │   ├── scripts/
 │   │   └── inspect_vectorstore.py  # 向量库体检 / --rebuild 重建
-│   └── tests/                # smoke tests（M2 / M4 / M5 / M7）
+│   └── tests/                # smoke tests（M2 / M4 / M5 / M7 / M8）
 ├── metrics_toolkit/          # 效果评测工具（简历数字出处）
 │   ├── rag_eval.py           # RAG 引用命中率评测（打真实 /api/chat）
 │   ├── verify_testset.py     # 测试集自检：gold_snippet 能否在切片里找到
@@ -130,6 +130,7 @@ doc-analysis-rag/
 | GET | `/api/documents/{id}` | 文档详情 + chunks |
 | DELETE | `/api/documents/{id}` | 删除文档 + 向量 |
 | POST | `/api/chat` | RAG 问答（支持多文档过滤 + 按请求切 rerank）|
+| POST | `/api/search` | 纯检索（只返原文片段，不生成答案）—— 供外部 Agent 调用 |
 
 ### `POST /api/chat` 请求示例
 
