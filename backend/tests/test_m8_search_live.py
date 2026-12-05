@@ -7,7 +7,17 @@
 1. backend/data/chroma/ 里有已索引的向量（先上传过文档）
 2. bge-small-zh-v1.5 模型已缓存（首次会下载 ~100MB）
 
-跑不通时先看错误信息 —— 最常见的是向量库为空（没上传过文档）。
+必须先停掉 8010 服务再跑本脚本；或直接用 curl 打运行中的服务。
+本脚本用 TestClient 在本进程内再开一份 Chroma 客户端，和运行中的服务进程
+同时访问同一个 sqlite 库可能撞写锁，检索接口会返回 503 —— 这不是项目坏了，
+是两个进程抢同一份向量库。
+
+如果只是想验证运行中的服务，别跑这个脚本，直接 curl：
+    curl -s -X POST http://localhost:8010/api/search \
+      -H "Content-Type: application/json" \
+      -d '{"query":"金额类字段","top_k":3}'
+
+另外，向量库为空时脚本会给出明确提示（"先上传文档再跑这个测试"），不是 503。
 
 运行：
     cd backend
