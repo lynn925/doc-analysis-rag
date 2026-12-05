@@ -18,6 +18,11 @@ venv/
 !.env.example
 
 # Data (uploads, chroma, models) — 不上传任何运行时数据
+# 注意要带 backend/ 前缀 —— 实际数据目录是 backend/data/，
+# 只写 data/chroma/ 匹配不到（gitignore 的路径锚定在 .gitignore 所在目录）。
+backend/data/uploads/
+backend/data/chroma/
+backend/data/meta/
 data/uploads/
 data/chroma/
 data/meta/
